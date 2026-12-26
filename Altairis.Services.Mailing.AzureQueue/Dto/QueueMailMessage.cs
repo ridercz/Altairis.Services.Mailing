@@ -22,4 +22,6 @@ internal class QueueMailMessage {
 
     public QueueMailAddress[] To { get; set; } = [];
 
+    public QueueMailAttachment[] Attachments { get; set; } = [];
+
 }

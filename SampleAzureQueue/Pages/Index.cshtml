@@ -127,7 +127,7 @@
             <p class="alert-success">Message was sent.</p>
         }
 
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
             <div class="field">
                 <label for="Recipient">Recipient</label>
                 <input type="email" id="Recipient" asp-for="Recipient" required />
@@ -142,6 +142,11 @@
                 <label for="Body">Body</label>
                 <textarea id="Body" asp-for="Body" rows="6" required></textarea>
                 <span asp-validation-for="Body"></span>
+            </div>
+            <div class="field">
+                <label for="Attachment">Attachment (optional)</label>
+                <input type="file" id="Attachment" asp-for="Attachment" />
+                <span asp-validation-for="Attachment"></span>
             </div>
             <div>
                 <button type="submit">Send message</button>

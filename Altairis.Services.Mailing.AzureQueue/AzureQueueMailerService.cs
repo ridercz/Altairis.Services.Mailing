@@ -31,9 +31,6 @@ public class AzureQueueMailerService : MailerServiceBase, IHasAzureClients {
         // Ensure that Azure clients are initialized
         await this.EnsureClientsExists();
 
-        // Check if message does not have any attachments
-        if (message.Attachments.Count > 0) throw new InvalidOperationException("Attachments are not supported by this mailer.");
-
         // Serialize message to JSON using QueueMailMessage class
         var qmm = message.ToQueueMailMessage();
         var json = JsonSerializer.Serialize(qmm);

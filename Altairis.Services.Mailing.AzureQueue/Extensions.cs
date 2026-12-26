@@ -87,6 +87,19 @@ internal static class Extensions {
             msg.Headers.Add(item, message.Headers[item] ?? throw new InvalidOperationException($"Header value for key '{item}' cannot be null."));
         }
 
+        var attachments = new List<QueueMailAttachment>();
+        foreach (var item in message.Attachments) {
+            if (item.ContentStream.CanSeek) item.ContentStream.Position = 0;
+            using var ms = new MemoryStream();
+            item.ContentStream.CopyTo(ms);
+            attachments.Add(new QueueMailAttachment {
+                FileName = item.Name,
+                ContentType = item.ContentType.MediaType,
+                EncodedContent = Convert.ToBase64String(ms.ToArray()),
+            });
+        }
+        msg.Attachments = [.. attachments];
+
         message.GetBodyParts(out var bodyText, out var bodyHtml);
         msg.Body = bodyText;
         msg.BodyHtml = bodyHtml;
@@ -131,6 +144,10 @@ internal static class Extensions {
 
         foreach (var item in message.Headers) {
             msg.Headers.Add(item.Key, item.Value);
+        }
+
+        foreach (var item in message.Attachments) {
+            msg.Attachments.Add(new Attachment(new MemoryStream(Convert.FromBase64String(item.EncodedContent)), item.FileName, item.ContentType));
         }
 
         if (string.IsNullOrWhiteSpace(message.BodyHtml)) {
